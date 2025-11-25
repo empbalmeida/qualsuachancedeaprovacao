@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qual é a sua chance de aprovação?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #ff6600 0%, #ff8c42 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        /* Landing Page */
+        .landing-page {
+            display: block;
+        }
+        .landing-page h1 {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        .landing-page .subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .benefits {
+            text-align: left;
+            margin: 30px 0;
+            padding: 0 20px;
+        }
+        .benefits li {
+            font-size: 1rem;
+            color: #555;
+            margin-bottom: 15px;
+            padding-left: 30px;
+            position: relative;
+        }
+        .benefits li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #ff6600;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .cta-button {
+            background: #ff6600;
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 102, 0, 0.3);
+        }
+        .cta-button:hover {
+            background: #cc5500;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 102, 0, 0.4);
+        }
+        .trust-badge {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: #999;
+        }
+        
+        /* Quiz Container */
+        .quiz-container {
+            display: none;
+        }
+        .container.active .landing-page {
+            display: none;
+        }
+        .container.active .quiz-container {
+            display: block;
+        }
+        .quiz-container h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+        .quiz-container > p {
+            margin-bottom: 20px;
+            color: #666;
+        }
+        .progress {
+            color: #ff6600;
+            font-weight: bold;
+            text-align: left;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        .question p {
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-align: left;
+            margin-bottom: 15px;
+        }
+        .question-page {
+            display: none;
+        }
+        .question-page.active {
+            display: block;
+        }
+        .question {
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #ff6600;
+        }
+        label {
+            display: block;
+            margin-bottom: 10px;
+            text-align: left;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        label:hover {
+            background: #fff5f0;
+            border-color: #ff6600;
+        }
+        label input[type="radio"] {
+            margin-right: 10px;
+        }
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 10px;
+        }
+        button {
+            background: #ff6600;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #cc5500;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        #submit-btn {
+            width: 100%;
+        }
+        
+        /* Result Page com Score Box */
+        .result-page {
+            display: none;
+            text-align: center;
+        }
+        .result-page.active {
+            display: block;
+        }
+        .score-box {
+            max-width: 100%;
+            margin: 0 auto 30px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            background: #f8f9fa;
+        }
+        .score-title {
+            font-size: 18px;
+            margin: 0 0 10px;
+            color: #333;
+            font-weight: 600;
+        }
+        .score-value {
+            font-size: 56px;
+            font-weight: 700;
+            margin: 15px 0;
+            color: #ff6600;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        .score-sub {
+            margin: 10px 0 20px;
+            color: #666;
+            font-size: 15px;
+        }
+        .progress-wrap {
+            background: #e0e0e0;
+            height: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 1200ms cubic-bezier(0.2, 0.9, 0.3, 1);
+            background: linear-gradient(90deg, #ff6600, #ff8c42);
+        }
+        .progress-percent {
+            text-align: right;
+            font-weight: 600;
+            margin-top: 10px;
+            color: #333;
+            font-size: 16px;
+        }
+        .result-message {
+            margin: 30px 0;
+            font-size: 1.15rem;
+            color: #333;
+            line-height: 1.7;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+            border-left: 5px solid #ff6600;
+        }
+        .whatsapp-btn {
+            display: inline-block;
+            margin-top: 25px;
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-decoration: none;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+        }
+        .whatsapp-btn:hover {
+            background: #1da851;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+        }
+        
+        @media (max-width: 600px) {
+            .landing-page h1 {
+                font-size: 2rem;
+            }
+            .landing-page .subtitle {
+                font-size: 1rem;
+            }
+            .container {
+                padding: 30px 20px;
+            }
+            .score-value {
+                font-size: 42px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Landing Page -->
+        <div class="landing-page">
+            <h1>Qual é a sua chance<br>de aprovação?</h1>
+            <p class="subtitle">Descubra em poucos minutos qual a probabilidade de você conseguir financiar a sua casa própria!</p>
+            
+            <ul class="benefits">
+                <li>Avaliação personalizada em menos de 3 minutos</li>
+                <li>Descubra sua chance real de aprovação</li>
+                <li>Receba dicas para melhorar seu perfil</li>
+                <li>100% gratuito e sem compromisso</li>
+            </ul>
+            
+            <button class="cta-button" onclick="startQuiz()">Começar Quiz Agora</button>
+            
+            <p class="trust-badge">🔒 Suas informações estão seguras e não serão compartilhadas</p>
+        </div>
+        
+        <!-- Quiz Container -->
+        <div class="quiz-container">
+            <h1>Qual é a sua chance<br>de aprovação?</h1>
+            <p>Responda 9 perguntas rápidas e descubra sua probabilidade</p>
+            
+            <!-- Página 1 -->
+            <div class="question-page active" id="page1">
+                <p class="progress">Passo 1 de 9</p>
+                <div class="question">
+                    <p>Qual o seu nome?</p>
+                    <input type="text" id="q1" name="nome" placeholder="Digite seu nome" required>
+                </div>
+                <div class="buttons">
+                    <button onclick="nextPage(1)">Próximo</button>
+                </div>
+            </div>
+            
+            <!-- Página 2 -->
+            <div class="question-page" id="page2">
+                <p class="progress">Passo 2 de 9</p>
+                <div class="question">
+                    <p>Qual a sua renda mensal líquida?</p>
+                    <input type="text" id="q2" name="renda_liquida" placeholder="Ex.: 3000" required>
+                </div>
+                <div class="buttons">
+                    <button onclick="prevPage(2)">Voltar</button>
+                    <button onclick="nextPage(2)">Próximo</button>
+                </div>
+            </div>
+            
+            <!-- Página 3 -->
+            <div class="question-page" id="page3">
+                <p class="progress">Passo 3 de 9</p>
+                <div class="question">
+                    <p>Faixa de renda mensal familiar</p>
+                    <label><input type="radio" name="renda_familiar" value="Até R$2.000" required> Até R$2.000</label>
+                    <label><input type="radio" name="renda_familiar" value="R$2.001 a R$4.000"> R$2.001 a R$4.000</label>
+                    <label><input type="radio" name="renda_familiar" value="R$4.001 a R$7.000"> R$4.001 a R$7.000</label>
+                    <label><input type="radio" name="renda_familiar" value="R$7.001 a R$10.000"> R$7.001 a R$10.000</label>
+                    <label><input type="radio" name="renda_familiar" value="Acima de R$10.000"> Acima de R$10.000</label>
+                </div>
+                <div class="buttons">
+                    <button onclick="prevPage(3)">Voltar</button>
+                    <button onclick="nextPage(3)">Próximo</button>
+                </div>
+            </div>
+            
+            <!-- Página 4 -->
+            <div class="question-page" id="page4">
+                <p class="progress">Passo 4 de 9</p>
+                <div class="question">
+                    <p>Tipo de vínculo empregatício</p>
+                    <label><input type="radio" name="vinculo" value="CLT (menos de 1 ano)" required> CLT (Menos de 1 ano)</label>
+                    <label><input type="radio" name="vinculo" value="CLT (mais de 1 ano)"> CLT (Registrado há mais de 1 ano)</label>
+                    <label><input type="radio" name="vinculo" value="Autônomo com comprovação (IR/extrato)"> Autônomo com comprovação (IR/extrato)</label>
+                    <label><input type="radio" name="vinculo" value="Autônomo sem comprovação"> Autônomo sem comprovação</label>
+                    <label><input type="radio" name="vinculo" value="Empresário com pró-labore"> Empresário com pró-labore</label>
+                </div>
+                <div class="buttons">
+                    <button onclick="prevPage(4)">Voltar</button>
+                    <button onclick="nextPage(4)">Próximo</button>
+                </div>
+            </div>
+            
+            <!-- Página 5 -->
+            <div class="question-page" id="page5">
+                <p class="progress">Passo 5 de 9</p>
+                <div class="question">
+                    <p>Situação do seu CPF/Nome</p>
+                    <label><input type="radio" name="cpf_status" value="Nenhuma restrição" required> Nenhuma restrição</label>
+                    <label><input type="radio" name="cpf_status" value="Atrasos leves (até 30 dias, regularizados)"> Atrasos leves (até 30 dias, regularizados)</label>
+                    <label><input type="radio" name="cpf_status" value="Conta em atraso > 60 dias"> Conta em atraso > 60 dias</label>
+                    <label><input type="radio" name="cpf_status" value="Nome negativado"> Nome negativado</label>
+                </div>
+                <div class="buttons">
+                    <button onclick="prevPage(5)">Voltar</button>
+                    <button onclick="nextPage(5)">Próximo</button>
+                </div>
+            </div>
+            
+            <!-- Página 6 -->
+            <div class="question-page" id="page6">
+                <p class="progress">Passo 6 de 9</p>
+                <div class="question">
+                    <p>Você possui FGTS disponível?</p>
+                    <label><input type="radio" name="fgts" value="Sim, conta > 3 anos" required> Sim, com tempo de conta > 3 anos</label>
+                    <label><input type="radio" name="fgts" value="Sim, conta < 3 anos"> Sim, conta < 3 anos</label>
+                    <label><input type="radio" name="fgts" value="Não"> Não</label>
+                    <label><input type="radio" name="fgts" value="Não sei"> Não sei</label>
+                </div>
+                <div class="buttons">
+                    <button onclick="prevPage(6)">Voltar</button>
+                    <button onclick="nextPage(6)">Próximo</button>
+                </div>
+            </div>
+            
+            <!-- Página 7 -->
+            <div class="question-page" id="page7">
+                <p class="progress">Passo 7 de 9</p>
+                <div class="question">
+                    <p>Reserva atual para entrada</p>
+                    <label><input type="radio" name="reserva" value="Nenhuma" required> Nenhuma</label>
+                    <label><input type="radio" name="reserva" value="Até R$10.000"> Até R$10.000</label>
+                    <label><input type="radio" name="reserva" value="R$10.000 - R$30.000"> R$10.000 - R$30.000</label>
+                    <label><input type="radio" name="reserva" value="Acima de R$30.000"> Acima de R$30.000</label>
+                </div>
+                <div class="buttons">
+                    <button onclick="prevPage(7)">Voltar</button>
+                    <button onclick="nextPage(7)">Próximo</button>
+                </div>
+            </div>
+            
+            <!-- Página 8 -->
+            <div class="question-page" id="page8">
+                <p class="progress">Passo 8 de 9</p>
+                <div class="question">
+                    <p>Estado civil</p>
+                    <label><input type="radio" name="estado_civil" value="Casado(a)" required> Casado</label>
+                    <label><input type="radio" name="estado_civil" value="União estável"> União estável</label>
+                    <label><input type="radio" name="estado_civil" value="Solteiro(a)"> Solteiro</label>
+                    <label><input type="radio" name="estado_civil" value="Divorciado(a)"> Divorciado</label>
+                </div>
+                <div class="buttons">
+                    <button onclick="prevPage(8)">Voltar</button>
+                    <button onclick="nextPage(8)">Próximo</button>
+                </div>
+            </div>
+            
+            <!-- Página 9 -->
+            <div class="question-page" id="page9">
+                <p class="progress">Passo 9 de 9</p>
+                <div class="question">
+                    <p>Sua idade</p>
+                    <label><input type="radio" name="idade" value="18-25" required> 18-25</label>
+                    <label><input type="radio" name="idade" value="26-35"> 26-35</label>
+                    <label><input type="radio" name="idade" value="36-45"> 36-45</label>
+                    <label><input type="radio" name="idade" value="46-55"> 46-55</label>
+                    <label><input type="radio" name="idade" value="Acima de 55"> Acima de 55</label>
+                </div>
+                <div class="buttons">
+                    <button onclick="prevPage(9)">Voltar</button>
+                    <button onclick="nextPage(9)">Próximo</button>
+                </div>
+            </div>
+            
+            <!-- Página 10 -->
+            <div class="question-page" id="page10">
+                <div class="question">
+                    <p>Qual valor de parcela mensal você deseja?</p>
+                    <input type="text" id="q10" name="parcela" placeholder="Ex.: 1500" required>
+                </div>
+                <div class="buttons">
+                    <button onclick="prevPage(10)">Voltar</button>
+                    <button onclick="nextPage(10)">Próximo</button>
+                </div>
+            </div>
+            
+            <!-- Página 11 -->
+            <div class="question-page" id="page11">
+                <div class="question">
+                    <p>Valor aproximado do imóvel desejado (opcional)</p>
+                    <input type="text" id="q11" name="imovel" placeholder="Ex.: 300000">
+                </div>
+                <button id="submit-btn" onclick="showResult()">Ver Meu Resultado</button>
+                <div class="buttons" style="margin-top: 10px;">
+                    <button onclick="prevPage(11)">Voltar</button>
+                </div>
+            </div>
+            
+            <!-- Result Page -->
+            <div class="result-page" id="resultPage">
+                <div class="score-box">
+                    <div class="score-title">🎯 Sua evolução de score</div>
+                    <div class="score-value" id="finalScore">0</div>
+                    <div class="score-sub">Acompanhe a barra de prontidão</div>
+                    <div class="progress-wrap">
+                        <div class="progress-bar" id="finalProgressBar"></div>
+                    </div>
+                    <div class="progress-percent" id="finalProgressPercent">0%</div>
+                </div>
+                <div class="result-message" id="resultMessage"></div>
+                <a href="#" id="whatsappBtn" class="whatsapp-btn">Falar com Beatriz no WhatsApp</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentPage = 1;
+        const totalPages = 11;
+        
+        // Pesos para cálculo do score
+        const weights = {
+            renda_familiar: {
+                "Até R$2.000": 10,
+                "R$2.001 a R$4.000": 40,
+                "R$4.001 a R$7.000": 80,
+                "R$7.001 a R$10.000": 120,
+                "Acima de R$10.000": 150
+            },
+            vinculo: {
+                "Autônomo sem comprovação": 20,
+                "Autônomo com comprovação (IR/extrato)": 70,
+                "CLT (menos de 1 ano)": 80,
+                "Empresário com pró-labore": 100,
+                "CLT (mais de 1 ano)": 150
+            },
+            cpf_status: {
+                "Nome negativado": 0,
+                "Conta em atraso > 60 dias": 40,
+                "Atrasos leves (até 30 dias, regularizados)": 120,
+                "Nenhuma restrição": 200
+            },
+            fgts: {
+                "Não": 0,
+                "Não sei": 30,
+                "Sim, conta < 3 anos": 70,
+                "Sim, conta > 3 anos": 150
+            },
+            reserva: {
+                "Nenhuma": 0,
+                "Até R$10.000": 50,
+                "R$10.000 - R$30.000": 100,
+                "Acima de R$30.000": 150
+            },
+            estado_civil: {
+                "Solteiro(a)": 20,
+                "Divorciado(a)": 20,
+                "União estável": 40,
+                "Casado(a)": 50
+            },
+            idade: {
+                "18-25": 40,
+                "26-35": 100,
+                "36-45": 80,
+                "46-55": 50,
+                "Acima de 55": 20
+            }
+        };
+        
+        function startQuiz() {
+            document.querySelector('.container').classList.add('active');
+        }
+        
+        function showPage(page) {
+            document.querySelectorAll('.question-page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page${page}`).classList.add('active');
+            currentPage = page;
+        }
+        
+        function nextPage(page) {
+            if (validatePage(page)) {
+                showPage(page + 1);
+            }
+        }
+        
+        function prevPage(page) {
+            showPage(page - 1);
+        }
+        
+        function validatePage(page) {
+            const inputs = document.querySelectorAll(`#page${page} input`);
+            for (let input of inputs) {
+                if (input.hasAttribute('required') && !input.value.trim()) {
+                    alert('Por favor, preencha este campo obrigatório.');
+                    return false;
+                }
+                if (input.type === 'radio' && input.name) {
+                    const radios = document.querySelectorAll(`input[name="${input.name}"]`);
+                    const checked = Array.from(radios).some(r => r.checked);
+                    if (!checked) {
+                        alert('Por favor, selecione uma opção.');
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+        
+        function getInputValue(name) {
+            const inputs = document.querySelectorAll(`[name="${name}"]`);
+            for (let input of inputs) {
+                if (input.type === 'radio' && input.checked) {
+                    return input.value;
+                } else if (input.type === 'text') {
+                    return input.value;
+                }
+            }
+            return null;
+        }
+        
+        function getNumberValue(name) {
+            const value = getInputValue(name);
+            if (!value) return 0;
+            return parseFloat(value.replace(/[^\d]/g, '')) || 0;
+        }
+        
+        function calculateParcelaScore(parcela, renda) {
+            if (!parcela || !renda) return 0;
+            const pct = parcela / renda;
+            if (pct > 0.40) return 0;
+            if (pct > 0.30) return 20;
+            if (pct > 0.25) return 40;
+            return 50;
+        }
+        
+        function calculateScore() {
+            let total = 0;
+            
+            const renda_familiar = getInputValue('renda_familiar');
+            if (weights.renda_familiar[renda_familiar]) {
+                total += weights.renda_familiar[renda_familiar];
+            }
+            
+            const vinculo = getInputValue('vinculo');
+            if (weights.vinculo[vinculo]) {
+                total += weights.vinculo[vinculo];
+            }
+            
+            const cpf_status = getInputValue('cpf_status');
+            if (weights.cpf_status[cpf_status]) {
+                total += weights.cpf_status[cpf_status];
+            }
+            
+            const fgts = getInputValue('fgts');
+            if (weights.fgts[fgts]) {
+                total += weights.fgts[fgts];
+            }
+            
+            const reserva = getInputValue('reserva');
+            if (weights.reserva[reserva]) {
+                total += weights.reserva[reserva];
+            }
+            
+            const estado_civil = getInputValue('estado_civil');
+            if (weights.estado_civil[estado_civil]) {
+                total += weights.estado_civil[estado_civil];
+            }
+            
+            const idade = getInputValue('idade');
+            if (weights.idade[idade]) {
+                total += weights.idade[idade];
+            }
+            
+            const renda_liquida = getNumberValue('renda_liquida');
+            const parcela = getNumberValue('parcela');
+            total += calculateParcelaScore(parcela, renda_liquida);
+            
+            const maxPoints = 1010;
+            const score = Math.round((total / maxPoints) * 1000);
+            
+            return Math.min(1000, Math.max(0, score));
+        }
+        
+        function animateNumber(element, from, to, duration = 1200) {
+            const start = performance.now();
+            function frame(now) {
+                const t = Math.min(1, (now - start) / duration);
+                const val = Math.round(from + (to - from) * t);
+                element.textContent = val;
+                if (t < 1) requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+        }
+        
+        function showResult() {
+            if (!validatePage(11)) return;
+            
+            const score = calculateScore();
+            
+            // Ocultar páginas de perguntas
+            document.querySelectorAll('.question-page').forEach(p => p.classList.remove('active'));
+            
+            // Mostrar página de resultado
+            const resultPage = document.getElementById('resultPage');
+            resultPage.classList.add('active');
+            
+            // Animar score com delay para efeito dramático
+            setTimeout(() => {
+                const finalScore = document.getElementById('finalScore');
+                const finalProgressBar = document.getElementById('finalProgressBar');
+                const finalProgressPercent = document.getElementById('finalProgressPercent');
+                
+                animateNumber(finalScore, 0, score, 1500);
+                
+                const pct = Math.round((score / 1000) * 100);
+                setTimeout(() => {
+                    finalProgressBar.style.width = pct + "%";
+                    finalProgressPercent.textContent = pct + "%";
+                }, 300);
+            }, 200);
+            
+            // Mensagem baseada no score
+            const resultMessage = document.getElementById('resultMessage');
+            let message = '';
+            if (score < 400) {
+                message = 'Sua chance de aprovação é BAIXA. Você ainda precisa ajustar algumas informações antes de avançar para o consórcio / financiamento. Mas não se preocupe, vou te orientar no que fazer!';
+            } else if (score >= 400 && score < 700) {
+                message = 'Sua chance de aprovação é MÉDIA. Você está no caminho certo! Já consigo te orientar com clareza e te apresentar opções viáveis para o seu perfil.';
+            } else {
+                message = 'Sua chance de aprovação é ALTA! Parabéns! Você está super pronto(a) para avançar. Já posso te apresentar as melhores opções de consórcio e financiamento.';
+            }
+            resultMessage.textContent = message;
+            
+            // Preparar mensagem do WhatsApp
+            const nome = getInputValue('nome');
+            const renda_liquida = getNumberValue('renda_liquida');
+            const renda_familiar = getInputValue('renda_familiar');
+            const vinculo = getInputValue('vinculo');
+            const cpf_status = getInputValue('cpf_status');
+            const fgts = getInputValue('fgts');
+            const reserva = getInputValue('reserva');
+            const estado_civil = getInputValue('estado_civil');
+            const idade = getInputValue('idade');
+            const parcela = getNumberValue('parcela');
+            const imovel = getInputValue('imovel');
+            
+            let whatsappMessage = `Olá Beatriz! Acabei de fazer o quiz de prontidão.\n\n`;
+            whatsappMessage += `Meu nome: ${nome}\n`;
+            whatsappMessage += `Score de Prontidão: ${score}/1000\n\n`;
+            whatsappMessage += `--- MINHAS RESPOSTAS ---\n`;
+            whatsappMessage += `Renda mensal líquida: R$ ${renda_liquida}\n`;
+            whatsappMessage += `Faixa de renda familiar: ${renda_familiar}\n`;
+            whatsappMessage += `Vínculo empregatício: ${vinculo}\n`;
+            whatsappMessage += `Situação do CPF: ${cpf_status}\n`;
+            whatsappMessage += `FGTS: ${fgts}\n`;
+            whatsappMessage += `Reserva para entrada: ${reserva}\n`;
+            whatsappMessage += `Estado civil: ${estado_civil}\n`;
+            whatsappMessage += `Idade: ${idade}\n`;
+            whatsappMessage += `Parcela desejada: R$ ${parcela}\n`;
+            whatsappMessage += `Valor do imóvel: ${imovel || 'Não informado'}\n\n`;
+            whatsappMessage += `Gostaria de conversar sobre as melhores opções para mim!`;
+            
+            const whatsappUrl = `whatsapp://send?phone=+5587981397150&text=${encodeURIComponent(whatsappMessage)}`;
+            document.getElementById('whatsappBtn').href = whatsappUrl;
+        }
+    </script>
+</body>
+</html>
